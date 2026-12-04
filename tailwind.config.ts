@@ -75,6 +75,8 @@ export default {
           border: "var(--sidebar-accent-border)"
         },
         cream: "hsl(var(--cream) / <alpha-value>)",
+        gold: "hsl(var(--gold) / <alpha-value>)",
+        ember: "hsl(var(--ember) / <alpha-value>)",
         offwhite: "hsl(var(--offwhite) / <alpha-value>)",
         status: {
           online: "rgb(34 197 94)",
@@ -86,8 +88,9 @@ export default {
       fontFamily: {
         sans: ["Space Grotesk", "system-ui", "sans-serif"],
         serif: ["Playfair Display", "Georgia", "serif"],
-        mono: ["Space Mono", "monospace"],
-        display: ["Space Grotesk", "system-ui", "sans-serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+        display: ["Fraunces", "Georgia", "serif"],
+        script: ["Fraunces", "Georgia", "serif"],
         editorial: ["Playfair Display", "Georgia", "serif"],
       },
       fontSize: {
