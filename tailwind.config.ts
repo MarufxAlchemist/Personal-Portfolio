@@ -78,6 +78,14 @@ export default {
         gold: "hsl(var(--gold) / <alpha-value>)",
         ember: "hsl(var(--ember) / <alpha-value>)",
         offwhite: "hsl(var(--offwhite) / <alpha-value>)",
+        // Dark Renaissance palette.
+        obsidian: "#11100F",
+        charcoal: "#1C1A17",
+        bronze: "#75603D",
+        parchment: "#D8CDB6",
+        ivory: "#E8DECB",
+        burgundy: "#472522",
+        olive: "#353328",
         status: {
           online: "rgb(34 197 94)",
           away: "rgb(245 158 11)",
@@ -86,11 +94,11 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["Space Grotesk", "system-ui", "sans-serif"],
+        sans: ["Inter", "system-ui", "sans-serif"],
         serif: ["Playfair Display", "Georgia", "serif"],
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
-        display: ["Fraunces", "Georgia", "serif"],
-        script: ["Fraunces", "Georgia", "serif"],
+        display: ["Cormorant Garamond", "Georgia", "serif"],
+        script: ["Cormorant Garamond", "Georgia", "serif"],
         editorial: ["Playfair Display", "Georgia", "serif"],
       },
       fontSize: {
