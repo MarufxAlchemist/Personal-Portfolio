@@ -80,11 +80,11 @@
   --opaque-button-border-intensity: 9;
   --elevate-1: rgba(255, 255, 255, .04);
   --elevate-2: rgba(255, 255, 255, .09);
-  --background: 30 7% 5%;
-  --foreground: 36 14% 89%;
-  --border: 30 5% 15%;
-  --card: 30 5% 7%;
-  --card-foreground: 40 10% 90%;
+  --background: 30 6% 6%;
+  --foreground: 39 39% 85%;
+  --border: 36 10% 18%;
+  --card: 36 10% 10%;
+  --card-foreground: 39 39% 85%;
   --card-border: 0 0% 8%;
   --sidebar: 0 0% 3%;
   --sidebar-foreground: 40 10% 88%;
@@ -97,12 +97,12 @@
   --popover: 0 0% 6%;
   --popover-foreground: 40 10% 88%;
   --popover-border: 0 0% 12%;
-  --primary: 40 10% 88%;
+  --primary: 39 39% 85%;
   --primary-foreground: 0 0% 4%;
   --secondary: 0 0% 10%;
   --secondary-foreground: 40 10% 85%;
   --muted: 0 0% 8%;
-  --muted-foreground: 32 7% 62%;
+  --muted-foreground: 40 15% 62%;
   --accent: 0 0% 10%;
   --accent-foreground: 40 10% 88%;
   --destructive: 0 72% 45%;
@@ -114,11 +114,11 @@
   --chart-3: 40 10% 82%;
   --chart-4: 40 8% 65%;
   --chart-5: 40 10% 85%;
-  --cream: 45 15% 88%;
-  --offwhite: 40 12% 85%;
-  /* One muted brass accent, used sparingly; rust only for losses in charts. */
-  --gold: 37 33% 62%;
-  --ember: 12 45% 54%;
+  --cream: 41 30% 78%;
+  --offwhite: 39 39% 85%;
+  /* Muted antique gold, used sparingly; aged red only for losses in charts. */
+  --gold: 40 35% 58%;
+  --ember: 6 38% 52%;
   --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
   --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
   --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
@@ -149,14 +149,28 @@
   }
 
   html {
-    scroll-behavior: smooth;
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--foreground) / 0.2) transparent;
   }
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
-    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  /* Lenis smooth scrolling (https://github.com/darkroomengineering/lenis). */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+  .lenis.lenis-stopped {
+    overflow: clip;
   }
 
   ::selection {
@@ -191,9 +205,9 @@
     @apply font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground;
   }
 
-  /* Small accent label with a short rule before it. */
+  /* Fine uppercase section label with a short rule before it. */
   .kicker {
-    @apply flex items-center gap-3 text-sm font-medium tracking-wide text-gold;
+    @apply flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.28em] text-gold;
   }
   .kicker::before {
     content: "";
@@ -201,8 +215,94 @@
   }
 
   .chip {
-    @apply rounded-full border border-white/10 px-3 py-1 font-mono text-xs text-foreground/75;
+    @apply border border-gold/20 px-2.5 py-1 font-mono text-[11px] text-foreground/75;
   }
+
+  /* A thin gilt frame: bronze outer line, dark mat, gold inner line. */
+  .gilt {
+    position: relative;
+    padding: 10px;
+    background: linear-gradient(145deg, #2a2419, #14120f 60%, #241f16);
+    box-shadow:
+      0 0 0 1px rgba(180, 154, 101, 0.45),
+      0 30px 60px -20px rgba(0, 0, 0, 0.8);
+  }
+  .gilt::after {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border: 1px solid rgba(180, 154, 101, 0.35);
+    pointer-events: none;
+  }
+
+  /* Museum wall label. */
+  .placard {
+    @apply font-display text-sm italic leading-snug text-muted-foreground;
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center gap-2 border border-gold/70 bg-gold/90 px-5 py-2.5 text-[12px] font-medium uppercase tracking-[0.18em] text-obsidian transition hover:bg-ivory;
+  }
+  .btn-line {
+    @apply inline-flex items-center gap-2 border border-ivory/25 px-5 py-2.5 text-[12px] font-medium uppercase tracking-[0.18em] text-ivory transition hover:border-gold hover:text-gold;
+  }
+}
+
+/* Film grain and a soft vignette over every page. The grain is a pre-rendered
+   tile (scripts/make_grain.py): an SVG feTurbulence background here was
+   re-filtered on every scroll frame and halved the frame rate. */
+.atmosphere-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.075;
+  background: url("/textures/grain.png") repeat;
+  background-size: 220px 220px;
+  transform: translateZ(0);
+}
+.atmosphere-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 69;
+  pointer-events: none;
+  background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, rgba(5, 4, 3, 0.55) 100%);
+}
+.atmosphere-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 45% at 18% 0%, rgba(117, 96, 61, 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 90% 100%, rgba(71, 37, 34, 0.18), transparent 70%),
+    #11100f;
+}
+
+/* Scroll cue: a thread of light running down a hairline. */
+@keyframes cue-run {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(220%); }
+}
+@keyframes cue-wheel {
+  0% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(12px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+.cue-line {
+  position: relative;
+  width: 1px;
+  height: 48px;
+  overflow: hidden;
+  background: rgba(232, 222, 203, 0.15);
+}
+.cue-line::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 45%;
+  background: #b49a65;
+  animation: cue-run 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
 @layer utilities {

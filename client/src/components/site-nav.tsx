@@ -4,6 +4,8 @@ import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { Menu, X, FileText } from "lucide-react";
 import { profile } from "@/content/portfolio";
 import { cn } from "@/lib/utils";
+import { lockScroll } from "@/lib/scroll";
+import { Monogram } from "./logo";
 
 export const NAV_ITEMS = [
   { label: "About", href: "/" },
@@ -37,10 +39,10 @@ export function SiteNav() {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
+    lockScroll(true);
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      lockScroll(false);
     };
   }, [open]);
 
@@ -54,15 +56,14 @@ export function SiteNav() {
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-40 transition-all duration-500",
-          scrolled ? "border-b border-white/10 bg-background/80 py-3 backdrop-blur-md" : "py-5",
+          scrolled ? "border-b border-gold/10 bg-obsidian/85 py-3" : "py-6",
         )}
       >
         <div className="container mx-auto flex items-center justify-between px-5 md:px-10">
-          <Link href="/" className="flex items-center gap-3" aria-label={`${profile.name}, home`}>
-            <span className="grid h-9 w-9 place-items-center rounded-full border border-white/20 font-display text-sm text-foreground">
-              MN
-            </span>
-            <span className="hidden font-display text-base text-foreground sm:block">Maruf Nadaf</span>
+          <Link href="/" className="group flex items-center gap-3.5" aria-label={`${profile.name}, home`}>
+            <Monogram className="h-[18px] text-gold transition-colors group-hover:text-ivory" />
+            <span className="hidden h-4 w-px bg-ivory/20 sm:block" aria-hidden />
+            <span className="hidden font-display text-[1.3rem] font-medium leading-none tracking-[0.01em] text-ivory sm:block">Maruf Nadaf</span>
           </Link>
 
           <nav className="hidden items-center gap-7 lg:flex" aria-label="Main">
@@ -74,8 +75,8 @@ export function SiteNav() {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative py-1 text-sm transition-colors",
-                    active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                    "relative py-1 text-[11px] uppercase tracking-[0.24em] transition-colors",
+                    active ? "text-ivory" : "text-muted-foreground hover:text-ivory",
                   )}
                 >
                   {item.label}
@@ -95,7 +96,7 @@ export function SiteNav() {
               href={profile.links.resume}
               target="_blank"
               rel="noreferrer"
-              className="hidden items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm text-foreground transition hover:border-gold/70 hover:text-gold sm:inline-flex"
+              className="hidden items-center gap-2 border border-gold/40 px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-ivory transition hover:border-gold hover:text-gold sm:inline-flex"
             >
               <FileText className="h-3.5 w-3.5" />
               Résumé
@@ -117,7 +118,7 @@ export function SiteNav() {
         {open && (
           <motion.div
             id="mobile-menu"
-            className="fixed inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-background/95 backdrop-blur-lg lg:hidden"
+            className="fixed inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-obsidian/[0.97] lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -127,7 +128,7 @@ export function SiteNav() {
                 <Link
                   href={item.href}
                   className={cn(
-                    "font-display text-3xl",
+                    "font-display text-4xl",
                     isActive(location, item.href) ? "text-gold" : "text-foreground hover:text-gold",
                   )}
                 >
@@ -135,7 +136,7 @@ export function SiteNav() {
                 </Link>
               </motion.div>
             ))}
-            <a href={profile.links.resume} target="_blank" rel="noreferrer" className="mt-4 rounded-full bg-foreground px-6 py-2.5 font-medium text-background">
+            <a href={profile.links.resume} target="_blank" rel="noreferrer" className="btn-gold mt-4">
               Résumé
             </a>
           </motion.div>
