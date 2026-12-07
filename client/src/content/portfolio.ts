@@ -209,9 +209,8 @@ export const achievements = [
 ];
 
 export const skills = [
-  { group: "Languages", items: ["Python", "SQL", "C++", "TypeScript"] },
+  { group: "Languages", items: ["Python", "SQL", "C++"] },
   { group: "AI / ML", items: ["LLMs", "PyTorch", "TensorFlow", "Scikit-learn", "HuggingFace", "Pandas", "NumPy", "Matplotlib"] },
-  { group: "Backend & Data", items: ["FastAPI", "Apache Kafka", "Node.js", "PostgreSQL", "MongoDB", "MySQL"] },
-  { group: "Frontend", items: ["React 18", "Next.js", "TypeScript", "Tailwind CSS"] },
+  { group: "Backend & Data", items: ["FastAPI", "Apache Kafka", "PostgreSQL", "MongoDB", "MySQL"] },
   { group: "Cloud & Tools", items: ["Docker", "AWS", "GCP", "Git", "Tableau"] },
 ];
