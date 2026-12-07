@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { art } from "@/content/art";
 import { journey } from "@/content/portfolio";
 import { ScrollTrigger, driftMotes, gsap, playWhileVisible, scrollToY, sway, useScene } from "@/lib/scroll";
+import { forward, sfx } from "@/lib/sound";
 import { Motes } from "./motes";
 
 /*
@@ -94,6 +95,7 @@ export function Prologue() {
       // along a diagonal and the two halves slide apart and fade.
       .to(q("[data-p=sword]"), { rotation: 150 * M, duration: 1.1, ease: "power2.inOut" }, 0)
       .to(q("[data-p=sword]"), { rotation: 30 * M, duration: 0.45, ease: "power3.in" }, 1.15)
+      .call(forward("prologue", sfx.slash), [], 1.12)
       .to(q("[data-cut=top]"), { xPercent: -5 * M, yPercent: -22 * M, rotation: -2.5 * M, autoAlpha: 0, duration: 1.3, ease: "power2.in" }, 1.6)
       .to(q("[data-cut=bottom]"), { xPercent: 5 * M, yPercent: 22 * M, rotation: 1.5 * M, autoAlpha: 0, duration: 1.3, ease: "power2.in" }, 1.6)
       .fromTo(q("[data-p=cue]"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.4, immediateRender: false }, 0)

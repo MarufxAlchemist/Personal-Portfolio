@@ -2,10 +2,12 @@ import { useRef, type CSSProperties } from "react";
 import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
 import { achievements, skills } from "@/content/portfolio";
+import { skillLogos } from "@/content/skill-icons";
 import { PageHeader } from "@/components/layout";
 import { art } from "@/content/art";
 import { Motes } from "@/components/scenes/motes";
 import { driftMotes, gsap, playWhileVisible, useScene } from "@/lib/scroll";
+import { forward, sfx } from "@/lib/sound";
 
 /*
  * The Toolkit page as a Renaissance study.
@@ -194,6 +196,7 @@ export default function ToolkitPage() {
       .fromTo(q("[data-cabinet]"), { scale: 0.94 }, { scale: 1, duration: 1.5, ease: "power2.out" }, 0)
       .to(q("[data-door=left]"), { rotationY: -112, duration: 1.3, ease: "power2.inOut" }, 0.2)
       .to(q("[data-door=right]"), { rotationY: 112, duration: 1.3, ease: "power2.inOut" }, 0.2)
+      .call(forward("cabinet", sfx.creak), [], 0.22)
       // As the doors part the lamp catches with a stutter and the shelves come out of the dark.
       .to(q("[data-lamp]"), { keyframes: { opacity: [0, 0.8, 0.15, 0.6, 1] }, duration: 0.4 }, 0.5)
       .to(q("[data-dark]"), { opacity: 0, duration: 0.5 }, 0.6)
@@ -208,10 +211,11 @@ export default function ToolkitPage() {
     q("[data-letter]").forEach((el, i) => {
       const seal = el.querySelector("[data-seal]");
       gsap
-        .timeline({ scrollTrigger: { trigger: el, start: "top 95%", end: "top 55%", scrub: reduce ? true : 1 } })
+        .timeline({ scrollTrigger: { id: `seal-${i}`, trigger: el, start: "top 95%", end: "top 55%", scrub: reduce ? true : 1 } })
         .fromTo(el, { y: 90 * M, rotate: (i % 2 ? 5 : -5) * M, autoAlpha: 0 }, { y: 0, rotate: (i % 2 ? 0.8 : -0.8) * M, autoAlpha: 1, duration: 1, ease: "power2.out" })
         // The seal is pressed down: large and faint, then hard onto the paper.
         .fromTo(seal, { scale: 1 + 1.4 * M, rotate: -40 * M, autoAlpha: 0 }, { scale: 1, rotate: 0, autoAlpha: 1, duration: 0.45, ease: "power4.in" }, 0.6)
+        .call(forward(`seal-${i}`, sfx.seal), [], 1.03)
         .fromTo(el, { x: 0 }, { x: 2 * M, duration: 0.05, yoyo: true, repeat: 3 }, 1.05);
     });
   });
@@ -295,18 +299,34 @@ export default function ToolkitPage() {
 
             {/* Interior. */}
             <div className="relative overflow-hidden md:absolute md:inset-0" style={{ background: `${TONE(0.62)}, ${PLANKS} 0 0 / auto 100%` }}>
-              <div className="relative flex flex-col px-5 pt-6 md:h-full md:px-10 md:pt-8">
+              <div className="relative flex flex-col px-5 pt-6 md:h-full md:px-10 md:pt-6">
                 {skills.map((g, i) => (
                   <div key={g.group} className="relative flex flex-col justify-end pt-7 md:flex-1 md:pt-0">
-                    <div data-goods className="flex flex-col items-center pb-2.5 text-center">
+                    <div data-goods className="flex flex-col items-center pb-2 text-center">
                       <h3 className="flex items-baseline gap-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-gold">
                         <span className="font-display text-[16px] font-bold normal-case italic tracking-normal text-gold">{ROMAN[i]}.</span>
                         {g.group}
                       </h3>
-                      <ul className="mt-1.5 flex flex-wrap justify-center gap-x-5 gap-y-0.5 font-display text-[1.15rem] font-bold leading-snug text-ivory [text-shadow:0_1px_2px_rgba(0,0,0,0.8)] md:text-[clamp(1.05rem,2.4vh,1.35rem)]">
-                        {g.items.map((s) => (
-                          <li key={s}>{s}</li>
-                        ))}
+                      {/* Each tool stands on the shelf: its logo, and its name beneath. */}
+                      <ul className="mt-1.5 flex flex-wrap items-end justify-center gap-x-2 gap-y-2 md:gap-x-[clamp(1rem,2.2vw,2rem)]">
+                        {g.items.map((s) => {
+                          const logo = skillLogos[s];
+                          const Icon = logo?.icon;
+                          return (
+                            <li key={s} className="flex w-[78px] flex-col items-center gap-1 md:w-auto md:min-w-[58px] md:gap-0.5">
+                              {Icon && (
+                                <Icon
+                                  aria-hidden
+                                  className="h-7 w-7 [filter:drop-shadow(0_3px_3px_rgba(0,0,0,0.75))] md:h-[clamp(1.2rem,2.9vh,1.9rem)] md:w-[clamp(1.2rem,2.9vh,1.9rem)]"
+                                  style={{ color: logo.color }}
+                                />
+                              )}
+                              <span className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.08em] md:tracking-[0.12em] text-ivory/85 [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">
+                                {s}
+                              </span>
+                            </li>
+                          );
+                        })}
                       </ul>
                     </div>
                     {/* The shelf board. */}
