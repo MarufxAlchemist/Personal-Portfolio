@@ -284,6 +284,11 @@
   0% { transform: translateY(-100%); }
   100% { transform: translateY(220%); }
 }
+@keyframes sound-bar {
+  0%, 100% { transform: scaleY(calc(var(--h, 1) * 0.3)); }
+  50% { transform: scaleY(var(--h, 1)); }
+}
+
 @keyframes cue-wheel {
   0% { transform: translateY(0); opacity: 1; }
   70% { transform: translateY(12px); opacity: 0; }

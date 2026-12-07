@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, RotateCcw } from "lucide-react";
 import type { Project } from "@/content/portfolio";
 import { art } from "@/content/art";
 import { gsap, prefersReducedMotion } from "@/lib/scroll";
+import { sfx } from "@/lib/sound";
 
 /*
  * A project as a Renaissance card. The face is an illuminated playing card
@@ -127,6 +128,7 @@ export function ProjectCard({ project, art, order }: { project: Project; art: Ca
       first.current = false;
       return;
     }
+    sfx.card();
     const reduce = prefersReducedMotion();
     gsap.to(flipRef.current, {
       rotationY: open ? 180 : 0,

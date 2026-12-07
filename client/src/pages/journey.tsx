@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout";
 import { art } from "@/content/art";
 import { Motes } from "@/components/scenes/motes";
 import { driftMotes, flicker, gsap, playWhileVisible, useScene } from "@/lib/scroll";
+import { forward, sfx } from "@/lib/sound";
 
 /*
  * The Journey page as an illuminated chronicle. On wide screens a book is
@@ -181,6 +182,8 @@ export default function JourneyPage() {
       const shadeF = leaf.querySelector("[data-shade=front]");
       const shadeB = leaf.querySelector("[data-shade=back]");
       tl.to(leaf, { rotationY: -180, duration: 1, ease: "power2.inOut" }, at)
+        // The cover falls open with a thump; each page after it rustles over.
+        .call(forward("chronicle", i === 0 ? sfx.cover : sfx.page), [], at + 0.15)
         .to(shadeF, { opacity: 1, duration: 0.5, ease: "power1.in" }, at)
         .fromTo(shadeB, { opacity: 1 }, { opacity: 0, duration: 0.5, ease: "power1.out" }, at + 0.5)
         // Once past upright, the leaf belongs to the left-hand stack, newest on top.

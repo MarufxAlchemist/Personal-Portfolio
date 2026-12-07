@@ -6,6 +6,7 @@ import { profile } from "@/content/portfolio";
 import { cn } from "@/lib/utils";
 import { lockScroll } from "@/lib/scroll";
 import { Monogram } from "./logo";
+import { SoundToggle } from "./sound-toggle";
 
 export const NAV_ITEMS = [
   { label: "About", href: "/" },
@@ -92,6 +93,7 @@ export function SiteNav() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <SoundToggle className="mr-1" />
             <a
               href={profile.links.resume}
               target="_blank"

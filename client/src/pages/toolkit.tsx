@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout";
 import { art } from "@/content/art";
 import { Motes } from "@/components/scenes/motes";
 import { driftMotes, gsap, playWhileVisible, useScene } from "@/lib/scroll";
+import { forward, sfx } from "@/lib/sound";
 
 /*
  * The Toolkit page as a Renaissance study.
@@ -194,6 +195,7 @@ export default function ToolkitPage() {
       .fromTo(q("[data-cabinet]"), { scale: 0.94 }, { scale: 1, duration: 1.5, ease: "power2.out" }, 0)
       .to(q("[data-door=left]"), { rotationY: -112, duration: 1.3, ease: "power2.inOut" }, 0.2)
       .to(q("[data-door=right]"), { rotationY: 112, duration: 1.3, ease: "power2.inOut" }, 0.2)
+      .call(forward("cabinet", sfx.creak), [], 0.22)
       // As the doors part the lamp catches with a stutter and the shelves come out of the dark.
       .to(q("[data-lamp]"), { keyframes: { opacity: [0, 0.8, 0.15, 0.6, 1] }, duration: 0.4 }, 0.5)
       .to(q("[data-dark]"), { opacity: 0, duration: 0.5 }, 0.6)
@@ -208,10 +210,11 @@ export default function ToolkitPage() {
     q("[data-letter]").forEach((el, i) => {
       const seal = el.querySelector("[data-seal]");
       gsap
-        .timeline({ scrollTrigger: { trigger: el, start: "top 95%", end: "top 55%", scrub: reduce ? true : 1 } })
+        .timeline({ scrollTrigger: { id: `seal-${i}`, trigger: el, start: "top 95%", end: "top 55%", scrub: reduce ? true : 1 } })
         .fromTo(el, { y: 90 * M, rotate: (i % 2 ? 5 : -5) * M, autoAlpha: 0 }, { y: 0, rotate: (i % 2 ? 0.8 : -0.8) * M, autoAlpha: 1, duration: 1, ease: "power2.out" })
         // The seal is pressed down: large and faint, then hard onto the paper.
         .fromTo(seal, { scale: 1 + 1.4 * M, rotate: -40 * M, autoAlpha: 0 }, { scale: 1, rotate: 0, autoAlpha: 1, duration: 0.45, ease: "power4.in" }, 0.6)
+        .call(forward(`seal-${i}`, sfx.seal), [], 1.03)
         .fromTo(el, { x: 0 }, { x: 2 * M, duration: 0.05, yoyo: true, repeat: 3 }, 1.05);
     });
   });
