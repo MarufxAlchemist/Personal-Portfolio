@@ -28,6 +28,7 @@ const listeners = new Set<() => void>();
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let noise: AudioBuffer | null = null;
+let pink: AudioBuffer | null = null;
 let music: HTMLAudioElement | null = null;
 let fade = 0;
 let track = 0;
@@ -45,6 +46,21 @@ function audio() {
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    // Pink noise (softer, less hiss): the airy body of paper and card sounds.
+    pink = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const p = pink.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (let i = 0; i < p.length; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + w * 0.0555179;
+      b1 = 0.99332 * b1 + w * 0.0750759;
+      b2 = 0.969 * b2 + w * 0.153852;
+      b3 = 0.8665 * b3 + w * 0.3104856;
+      b4 = 0.55 * b4 + w * 0.5329522;
+      b5 = -0.7616 * b5 - w * 0.016898;
+      p[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
+      b6 = w * 0.115926;
+    }
   }
   if (ctx.state === "suspended") void ctx.resume();
   return ctx;
@@ -171,6 +187,35 @@ function noiseBurst(
   src.stop(at + env[env.length - 1][0] + 0.05);
 }
 
+/**
+ * Smooth, airy noise: pink noise through a filter, with the gain and the
+ * filter frequency both moving in straight lines between [time, value]
+ * points. Used for paper and card, where stepped envelopes sound crackly.
+ */
+function swish(
+  c: AudioContext,
+  at: number,
+  gain: [number, number][],
+  type: BiquadFilterType,
+  freq: [number, number][],
+  q = 0.6,
+) {
+  const src = c.createBufferSource();
+  src.buffer = pink;
+  src.loop = true;
+  const f = c.createBiquadFilter();
+  f.type = type;
+  f.Q.value = q;
+  f.frequency.setValueAtTime(freq[0][1], at);
+  freq.slice(1).forEach(([t, v]) => f.frequency.linearRampToValueAtTime(v, at + t));
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, at);
+  gain.forEach(([t, v]) => g.gain.linearRampToValueAtTime(v, at + t));
+  src.connect(f).connect(g).connect(master!);
+  src.start(at, Math.random());
+  src.stop(at + gain[gain.length - 1][0] + 0.05);
+}
+
 /** A decaying sine partial. */
 function tone(c: AudioContext, at: number, freq: number, level: number, decay: number, type: OscillatorType = "sine", glideTo?: number) {
   const o = c.createOscillator();
@@ -212,28 +257,33 @@ export const sfx = {
       [2870, 4310, 6020].forEach((f, i) => tone(c, t + 0.14, f * (1 + (Math.random() - 0.5) * 0.004), 0.05 / (i + 1), 0.9 - i * 0.2));
     }, 400),
 
-  /** A stiff card flicked over: a snap and a softer settle. */
+  /** A card turned over in the hand: a soft whoosh of air, then a light tap as it lands. */
   card: () =>
     play("card", (c, t) => {
-      noiseBurst(c, t, [[0.006, 0.6], [0.07, 0.0001]], { type: "highpass", freq: [[0, 1800]] });
-      noiseBurst(c, t + 0.1, [[0.02, 0.35], [0.16, 0.0001]], { type: "bandpass", freq: [[0, 2600], [0.16, 1400]], q: 0.8 });
+      swish(c, t, [[0.11, 0.5], [0.28, 0]], "lowpass", [[0, 900], [0.11, 2400], [0.28, 1200]], 0.5);
+      swish(c, t + 0.27, [[0.008, 0.35], [0.07, 0]], "bandpass", [[0, 1700], [0.07, 1300]], 0.9);
     }),
 
-  /** A vellum page turning: a dry, wavering rustle. */
+  /**
+   * A page turning: it lifts with a soft rising rustle, sweeps over, and
+   * lands with a gentle flap. Smooth ramps, no stepping.
+   */
   page: () =>
     play("page", (c, t) => {
-      noiseBurst(c, t, [[0.05, 0.25], [0.12, 0.45], [0.2, 0.22], [0.3, 0.5], [0.42, 0.18], [0.6, 0.0001]], {
-        type: "bandpass",
-        freq: [[0, 1400], [0.3, 3200], [0.6, 2000]],
-        q: 0.7,
-      });
+      // The sweep of the leaf through the air.
+      swish(c, t, [[0.16, 0.45], [0.3, 0.7], [0.5, 0.25], [0.62, 0]], "bandpass", [[0, 900], [0.3, 2300], [0.62, 1300]], 0.55);
+      // Its crisp edge: a faint high whisper on the same arc.
+      swish(c, t + 0.05, [[0.2, 0.12], [0.45, 0]], "highpass", [[0, 3800]], 0.5);
+      // Landing on the pages beneath.
+      swish(c, t + 0.52, [[0.015, 0.55], [0.14, 0]], "lowpass", [[0, 700], [0.14, 400]], 0.7);
     }, 250),
 
-  /** The leather cover of a book falling open: a low thump and a rustle. */
+  /** The cover opening: a slower, deeper turn and a soft thud as the board lies flat. */
   cover: () =>
     play("cover", (c, t) => {
-      tone(c, t + 0.28, 110, 0.35, 0.3, "sine", 55);
-      noiseBurst(c, t, [[0.1, 0.18], [0.3, 0.3], [0.45, 0.0001]], { type: "lowpass", freq: [[0, 900], [0.45, 500]] });
+      swish(c, t, [[0.3, 0.45], [0.6, 0.2], [0.75, 0]], "lowpass", [[0, 500], [0.3, 1400], [0.75, 700]], 0.5);
+      tone(c, t + 0.66, 85, 0.14, 0.28, "sine", 50);
+      swish(c, t + 0.66, [[0.02, 0.4], [0.18, 0]], "lowpass", [[0, 500]], 0.7);
     }, 600),
 
   /** Old cabinet doors: a quiet wooden groan. */
